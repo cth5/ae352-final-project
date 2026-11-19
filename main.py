@@ -17,6 +17,7 @@ g = 9.81 #m/s^2
 
 #===============================
 #EULER ANGLE ROTATION MATRICES==
+#===============================
 phi, theta, psi = sp.symbols('phi theta psi')
 def roll(phi):
     Rx = sp.Matrix([[1, 0, 0],
@@ -87,7 +88,7 @@ acceleration = trans_dynam(R, thrust, velocity_inertial)
 
 Ix, Iy, Iz = sp.symbols('Ix Iy Iz', positive=True)
 
-def rotational_dynamics(torque, omega):
+def rot_dynam(torque, omega):
 
     I = sp.diag(Ix, Iy, Iz)
 
@@ -137,7 +138,7 @@ torque = sp.Matrix([
 #ANGULAR ACCELERATION===================
 #=======================================
 
-angular_acceleration = rotational_dynamics(
+angular_acceleration = rot_dynam(
     torque,
     omega
 )
@@ -159,7 +160,7 @@ rotational_state_derivative = sp.Matrix.vstack(
 print(rotational_state_derivative)
 
 #=======================================
-#STATE VECTOR===================
+#STATE VECTORS=========================
 #=======================================
 
 X = sp.Matrix([x, y, z,
@@ -172,6 +173,3 @@ Xdot = sp.Matrix.vstack(
     angular_acceleration,
     acceleration
 )
-
-print("State dimensions:", X.shape)
-print("Derivative dimensions:", Xdot.shape)
