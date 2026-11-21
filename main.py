@@ -39,7 +39,7 @@ def yaw(psi):
     return Rz
 
 def Rtot(phi, theta, psi):
-    Rtot = roll(phi) @ pitch(theta) @ yaw(psi)
+    Rtot = yaw(psi) @ roll(phi) @ pitch(theta)
     return Rtot
  
 R = Rtot(phi, theta, psi)
@@ -108,9 +108,9 @@ def rot_dynam(torque, omega):
 angular_acceleration = rot_dynam(torque, omega)
 
 A = sp.Matrix([
-    [sp.cos(theta)*sp.cos(psi), sp.sin(psi), 0],
-    [-sp.cos(theta)*sp.sin(psi), sp.cos(psi), 0],
-    [sp.sin(theta), 0, 1]
+    [1, 0, -sp.sin(theta)],
+    [0, sp.cos(phi), sp.sin(phi)*sp.cos(theta)],
+    [0, -sp.sin(phi), sp.cos(phi)*sp.cos(theta)]
 ])
 
 euler_rates = A.LUsolve(omega)
