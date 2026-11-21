@@ -86,13 +86,18 @@ acceleration = trans_dynam(R, thrust, velocity_inertial)
 #ROTATIONAL DYNAMICS=================
 #=======================================
 
-Ix, Iy, Iz = sp.symbols('Ix Iy Iz', positive=True)
+Ix, Iy, Iz = sp.symbols('Ix Iy Iz', positive=True) 
+I = sp.diag(Ix, Iy, Iz) #MOI Matrix, needs to be defined
+
+p, q, r = sp.symbols('p q r') 
+omega = sp.Matrix([p, q, r]) #Body angular velocities vector
+
+tau_x, tau_y, tau_z = sp.symbols('tau_x tau_y tau_z')
+torque = sp.Matrix([tau_x, tau_y, tau_z]) #Torques vector, needs to be defined
+
 
 def rot_dynam(torque, omega):
-
-    I = sp.diag(Ix, Iy, Iz)
-
-    angular_momentum = I @ omega
+    angular_momentum = I @ omega #Torque vector = MOI matrix * angular acceleration + omega cross angular momentum
 
     angular_acceleration = I.LUsolve(
         torque - omega.cross(angular_momentum)
@@ -100,18 +105,7 @@ def rot_dynam(torque, omega):
 
     return angular_acceleration
 
-
-#=======================================
-#ANGULAR VELOCITY=======================
-#=======================================
-
-p, q, r = sp.symbols('p q r')
-
-omega = sp.Matrix([p, q, r])
-
-#=======================================
-#EULER ANGLE RATES======================
-#=======================================
+angular_acceleration = rot_dynam(torque, omega)
 
 A = sp.Matrix([
     [sp.cos(theta)*sp.cos(psi), sp.sin(psi), 0],
@@ -119,45 +113,7 @@ A = sp.Matrix([
     [sp.sin(theta), 0, 1]
 ])
 
-# Calculate Euler angle rates, phidot thetadot psidot, from body angular velocity, p q r
 euler_rates = A.LUsolve(omega)
-
-#=======================================
-#APPLIED TORQUES========================
-#=======================================
-
-tau_x, tau_y, tau_z = sp.symbols('tau_x tau_y tau_z')
-
-torque = sp.Matrix([
-    tau_x,
-    tau_y,
-    tau_z
-])
-
-#=======================================
-#ANGULAR ACCELERATION===================
-#=======================================
-
-angular_acceleration = rot_dynam(
-    torque,
-    omega
-)
-
-#=======================================
-#ROTATIONAL EOM===================
-#=======================================
-
-rotational_state = sp.Matrix([
-    phi, theta, psi,
-    p, q, r
-])
-
-rotational_state_derivative = sp.Matrix.vstack(
-    euler_rates,
-    angular_acceleration
-)
-
-print(rotational_state_derivative)
 
 #=======================================
 #STATE VECTORS=========================
@@ -165,11 +121,15 @@ print(rotational_state_derivative)
 
 X = sp.Matrix([x, y, z,
                phi, theta, psi,
-               p, q, r,
-               xdot, ydot, zdot])
+               xdot, ydot, zdot,
+               p, q, r,])
 Xdot = sp.Matrix.vstack(
     velocity_inertial,
     euler_rates,
-    angular_acceleration,
-    acceleration
+    acceleration,
+    angular_acceleration
 )
+
+#=======================================
+#NUMERICAL METHOD=========================
+#=======================================
